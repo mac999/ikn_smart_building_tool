@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPI 엔진 자체 검증 (Engine self-test)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    main { max-width: 1100px; }
+    .ok { color: var(--green); font-weight: 700; }
+    .bad { color: var(--red); font-weight: 700; }
+    table.grid td, table.grid th { font-size: 13px; padding: 5px 8px; }
+    td.fail { text-align: left; font-size: 12px; color: var(--red); }
+    #summary { font-size: 16px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>KPI 엔진 자체 검증 · Engine self-test</h1>
+      <p>웹앱 계산 엔진의 결과를 Excel 평가도구 계산값(시나리오별)과 비교합니다 · compares the web engine with Excel results</p>
+    </div>
+  </header>
+  <main>
+    <div class="card">
+      <div id="summary">검증 중…</div>
+      <p class="small muted" id="meta"></p>
+    </div>
+    <div class="card">
+      <table class="grid"><thead><tr>
+        <th class="left">시나리오</th><th class="left">설명</th><th>성과 SCORE</th><th>성과 등급</th><th>BGC</th><th>비교 항목</th><th>결과</th>
+      </tr></thead><tbody id="rows"></tbody></table>
+    </div>
+    <div class="card">
+      <div class="section-title">대시보드 검증 · Dashboard self-test</div>
+      <div id="dashSummary">검증 중…</div>
+      <p class="small muted">(1) 데모 건물의 측정지표 값·목표·달성률을 보고서 대시보드 그림의 값과 비교 · (2) 측정지표 가중 합계와 도구 점수의 차이 1.0점 이내 ·
+        (3) 모든 시나리오 × 한/영에서 종합·도메인 6개·KPI 65개 화면이 오류 없이 그려짐</p>
+      <div id="dashFails" class="small"></div>
+    </div>
+    <p class="small muted"><a href="index.html">← 평가 화면으로</a></p>
+  </main>
+
+  <script src="js/catalog.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="selftest/scenarios.js"></script>
+  <script src="selftest/compare.js"></script>
+  <script src="js/dashspec.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="selftest/dash_reference.js"></script>
+  <script src="selftest/dashcheck.js"></script>
+  <script>
+    (function () {
+      function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+      var out = KPISelfTest.runAll(KPICatalog, KPIEngine, KPI_SCENARIOS);
+      window.SELFTEST_RESULT = out;   // for automated checks
+      document.getElementById('summary').innerHTML = (out.ok
+        ? '<span class="ok">✔ 전체 통과</span>'
+        : '<span class="bad">✘ 불일치 ' + out.failed + '건</span>') +
+        ' — 시나리오 ' + out.scenarios.length + '개 × 한/영, 비교 항목 ' + out.checks.toLocaleString() + '개';
+      document.getElementById('meta').textContent = '기준: Excel 평가도구 ' + out.tool.version + ' (' + out.tool.date +
+        ') 계산값 · 기준값 생성일 ' + out.generated + ' · 카탈로그 ' + KPICatalog.VERSION.version + ' (' + KPICatalog.VERSION.date + ')';
+      document.getElementById('rows').innerHTML = out.scenarios.map(function (s) {
+        var fails = s.failures.slice(0, 5).map(function (f) {
+          return '[' + f.lang + '] ' + esc(f.where) + ': Excel=' + esc(JSON.stringify(f.expected)) + ' / 엔진=' + esc(JSON.stringify(f.actual));
+        }).join('<br>');
+        return '<tr><td class="left"><b>' + esc(s.name) + '</b></td><td class="left small">' + esc(s.desc) + '</td><td>' + esc(s.overall) +
+          '</td><td>' + esc(s.grade) + '</td><td>' + esc(s.bgc) + '</td><td>' + s.checks + '</td><td>' +
+          (s.failures.length ? '<span class="bad">불일치 ' + s.failures.length + '</span>' : '<span class="ok">일치</span>') + '</td></tr>' +
+          (fails ? '<tr><td colspan="7" class="fail">' + fails + '</td></tr>' : '');
+      }).join('');
+
+      var dr = KPIDashCheck.run(KPICatalog, KPIEngine, KPIDash, KPIDashSpec, KPI_SCENARIOS, KPI_DASH_REFERENCE);
+      window.DASHCHECK_RESULT = dr;
+      document.getElementById('dashSummary').innerHTML = (dr.ok
+        ? '<span class="ok">✔ 전체 통과</span>'
+        : '<span class="bad">✘ 불일치 ' + dr.failed + '건</span>') +
+        ' — 측정지표 ' + dr.measures + '개 대조, 가중 합계와 도구 점수의 최대 차이 ' + dr.maxDiff.toFixed(1) + '점, 화면 ' + dr.screens.toLocaleString() + '개, 확인 항목 ' + dr.checks.toLocaleString() + '개';
+      document.getElementById('dashFails').innerHTML = dr.failures.slice(0, 30).map(function (f) {
+        return '<div class="bad">' + esc(f.where) + ': 기준=' + esc(JSON.stringify(f.expected)) + ' / 웹=' + esc(JSON.stringify(f.actual)) + '</div>';
+      }).join('');
+    }());
+  </script>
+</body>
+</html>

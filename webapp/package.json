@@ -1,0 +1,20 @@
+{
+  "name": "indonesia-smart-building-kpi-webapp",
+  "version": "4.0.0",
+  "description": "Web app for the Indonesia Smart Building KPI Score & Maturity Assessment (6 domains, 65 KPIs) - mirrors the Excel assessment tool v4.",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "gen": "python gen_catalog.py",
+    "test": "node --disable-warning=ExperimentalWarning test.js",
+    "static": "python -m http.server 3000 --bind 127.0.0.1 --directory public"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "license": "MIT"
+}

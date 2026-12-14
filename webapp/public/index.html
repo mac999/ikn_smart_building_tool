@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indonesia Smart Building KPI Assessment</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1 id="appTitle">Indonesia Smart Building KPI</h1>
+      <p id="appSub">Score &amp; Maturity Assessment</p>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-score" id="topScore">
+        <div class="score-value" id="topScoreValue">--</div>
+        <div class="score-meta">
+          <span class="grade-badge" id="topGrade">--</span>
+          <span class="score-label" id="perfLabel">Performance score</span>
+        </div>
+      </div>
+      <div class="topbar-bgc">
+        <span class="grade-badge bgc" id="topBgc">--</span>
+        <span class="score-label" id="bgcLabel">BGC</span>
+      </div>
+      <button class="lang-btn" id="langBtn" type="button">한국어</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs"><!-- tabs injected by app.js --></nav>
+
+  <main id="view"><!-- active view injected by app.js --></main>
+
+  <footer class="footer">
+    <span><span id="footBasis">Based on PUPR No.10/2023 (BGC) &middot; SE No.22/SE/M/2024 &middot; GBCI Greenship &middot; OIKN</span>
+      &middot; <a href="selftest.html" id="selftestLink">Engine self-test</a></span>
+    <span id="saveStatus" class="save-status"></span>
+  </footer>
+
+  <script src="js/catalog.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/dashspec.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
