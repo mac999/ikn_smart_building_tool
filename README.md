@@ -1,4 +1,4 @@
-# Indonesia Smart Building KPI Web App (tool v4)
+# IKN Smart Building KPI tool
 
 A deployable web version of the **Indonesia Smart Building KPI Score & Maturity Assessment**
 tool (6 domains, 65 KPIs). It reproduces the Excel assessment tool **v4 (2026-10-05)** cell by cell:
@@ -219,3 +219,7 @@ on each redeploy/restart (fine for a demo/test).
 - Local container test: `docker build -t kpi-webapp . && docker run --rm -p 8080:8080 kpi-webapp`.
 - Older Node without `node:sqlite`? Replace `db.js` with a `better-sqlite3` implementation
   exposing the same methods; no other file changes.
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
